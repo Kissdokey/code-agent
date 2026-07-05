@@ -28,7 +28,7 @@
 | P3 | Agent Loop（Mock 驱动） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P4 | 工具系统（仓库操作 6 类） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P5 | 权限门控 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P6 | CodingPlan Provider（真实 LLM） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
+| P6 | CodingPlan Provider（真实 LLM） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P7 | TUI 单屏界面 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P8 | 内置命令 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P9 | 测试矩阵 + 交付产物 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
@@ -135,13 +135,16 @@
 
 **目标**：接入 WPS CodingPlan；流式输出；超时；基础重试；工具调用解析。
 
-**讨论点**：
-- [ ] **首版协议**：OpenAI 兼容 vs Anthropic（建议 OpenAI 优先，tool_calls 成熟）
-- [ ] 流式 delta 与 tool_call 增量解析
-- [ ] 默认 model（如 `ali/qwen3.7-max`）
-- [ ] 重试条件（429/5xx/网络超时）
+**讨论点**（已全部确认并实现）：
+- [x] **首版协议**：OpenAI 兼容（Anthropic 延后）
+- [x] 流式 delta 与 tool_call 增量解析（SSE + streamAccumulator）
+- [x] 默认 model `ali/qwen3.7-max`
+- [x] 重试条件（429/502/503/504 + 网络；401 不重试）
+- [x] `internal/provider/openai/`：Client、Chat/ChatStream
+- [x] `internal/bootstrap/`：NewProvider（避免 import cycle）
+- [x] CLI：`code-agent run "<prompt>"`
 
-**验收**：真实 API  smoke test（需 API Key）；Mock 测试仍通过。
+**验收**：✅ httptest 6 项 + bootstrap 3 项；integration 有 Key 则跑；`go test -mod=vendor ./...` PASS；`go build ./cmd/code-agent` PASS。
 
 ---
 

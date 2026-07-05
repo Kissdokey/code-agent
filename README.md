@@ -43,7 +43,10 @@ deliverables/            # 验证产物（截图等）
 - 用户级：`~/.config/code-agent/config.toml`
 - 项目级：`.code-agent/config.toml`（覆盖用户级）
 
-API Key 通过环境变量 `CODE_AGENT_API_KEY` 设置。
+API Key 任选其一（**勿写入 config.toml**）：
+
+- 项目根 **`.env`** 文件（推荐本地开发，复制 `.env.example` → `.env`）
+- 环境变量 `CODE_AGENT_API_KEY`（优先级高于 `.env`）
 
 ## 构建（P0 之后各阶段逐步可用）
 

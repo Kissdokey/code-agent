@@ -64,6 +64,10 @@ func Load(opts LoadOptions) (*Config, error) {
 		return nil, fmt.Errorf("abs work dir: %w", err)
 	}
 
+	if err := loadDotEnv(workDir); err != nil {
+		return nil, fmt.Errorf("load .env: %w", err)
+	}
+
 	cfg := defaultConfig()
 	cfg.Agent.Workspace = workDir
 
@@ -92,7 +96,7 @@ func Load(opts LoadOptions) (*Config, error) {
 
 	apiKey := strings.TrimSpace(os.Getenv(envAPIKey))
 	if apiKey == "" {
-		return nil, fmt.Errorf("missing API key: set environment variable %s", envAPIKey)
+		return nil, fmt.Errorf("missing API key: set %s in the environment or in a .env file", envAPIKey)
 	}
 	cfg.APIKey = apiKey
 
