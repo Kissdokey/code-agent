@@ -3,20 +3,24 @@ package agent
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"codeagent.local/agent/internal/permission"
 	"codeagent.local/agent/internal/provider/mock"
 	"codeagent.local/agent/internal/session"
+	"codeagent.local/agent/internal/tools"
 )
 
-func newTestAgent(t *testing.T, turns []mock.Turn, exec Executor, approver Approver) *Agent {
+func newTestAgent(t *testing.T, turns []mock.Turn, exec Executor, approver permission.Approver) *Agent {
 	t.Helper()
 	sess, err := session.NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
-	gate := &Gate{Approver: approver}
+	gate := &permission.Gate{Approver: approver}
 	return &Agent{
 		Session:    sess,
 		Provider:   mock.New(turns),
@@ -30,9 +34,7 @@ func newTestAgent(t *testing.T, turns []mock.Turn, exec Executor, approver Appro
 }
 
 func TestRunTextOnly(t *testing.T) {
-	a := newTestAgent(t, []mock.Turn{{Content: "hello world"}}, &StubExecutor{}, FuncApprover(func(context.Context, PermissionRequest) (bool, error) {
-		return true, nil
-	}))
+	a := newTestAgent(t, []mock.Turn{{Content: "hello world"}}, &StubExecutor{}, permission.AutoApprove{})
 
 	res, err := a.Run(context.Background(), "hi")
 	if err != nil {
@@ -52,7 +54,7 @@ func TestRunToolThenDone(t *testing.T) {
 		{Content: "file has data"},
 	}, &StubExecutor{Handlers: map[string]func(session.ToolCall) (string, error){
 		"read_file": ReadFileStubHandler("data"),
-	}}, nil)
+	}}, permission.AutoApprove{})
 
 	res, err := a.Run(context.Background(), "read a.txt")
 	if err != nil {
@@ -72,7 +74,7 @@ func TestRunReadFileScenario(t *testing.T) {
 		{Content: "The config contains model=qwen"},
 	}, &StubExecutor{Handlers: map[string]func(session.ToolCall) (string, error){
 		"read_file": ReadFileStubHandler("model=ali/qwen3.7-max"),
-	}}, nil)
+	}}, permission.AutoApprove{})
 
 	res, err := a.Run(context.Background(), "read config and summarize")
 	if err != nil {
@@ -93,7 +95,7 @@ func TestRunMaxTurns(t *testing.T) {
 	}
 	a := newTestAgent(t, turns, &StubExecutor{Default: func(session.ToolCall) (string, error) {
 		return "ok", nil
-	}}, nil)
+	}}, permission.AutoApprove{})
 	a.Config.MaxTurns = 3
 
 	res, err := a.Run(context.Background(), "loop")
@@ -131,9 +133,7 @@ func TestRunPermissionDenied(t *testing.T) {
 	a := newTestAgent(t, []mock.Turn{
 		{ToolCalls: []session.ToolCall{{ID: "w1", Name: "write_file", Arguments: `{"path":"x"}`}}},
 		{Content: "ok, I will try another way"},
-	}, &StubExecutor{}, FuncApprover(func(context.Context, PermissionRequest) (bool, error) {
-		return false, nil
-	}))
+	}, &StubExecutor{}, permission.AutoDeny{})
 
 	res, err := a.Run(context.Background(), "write file")
 	if err != nil {
@@ -159,9 +159,7 @@ func TestRunGuardedApproved(t *testing.T) {
 		{Content: "written"},
 	}, &StubExecutor{Handlers: map[string]func(session.ToolCall) (string, error){
 		"write_file": func(session.ToolCall) (string, error) { return "ok", nil },
-	}}, FuncApprover(func(context.Context, PermissionRequest) (bool, error) {
-		return true, nil
-	}))
+	}}, permission.AutoApprove{})
 
 	res, err := a.Run(context.Background(), "write")
 	if err != nil || res.Status != StatusDone {
@@ -175,7 +173,7 @@ func TestRunToolErrorContinuesLoop(t *testing.T) {
 		{Content: "handled tool error"},
 	}, &StubExecutor{Handlers: map[string]func(session.ToolCall) (string, error){
 		"read_file": func(session.ToolCall) (string, error) { return "", errors.New("disk fail") },
-	}}, nil)
+	}}, permission.AutoApprove{})
 
 	res, err := a.Run(context.Background(), "read")
 	if err != nil {
@@ -191,6 +189,44 @@ func TestRunToolErrorContinuesLoop(t *testing.T) {
 		}
 	}
 	t.Error("expected tool result with [error]")
+}
+
+func TestRunPartialDeny(t *testing.T) {
+	ws := t.TempDir()
+	reg := tools.NewRegistry(ws)
+
+	a := newTestAgent(t, []mock.Turn{
+		{ToolCalls: []session.ToolCall{
+			{ID: "w1", Name: "write_file", Arguments: `{"path":"x.txt","content":"no"}`},
+			{ID: "r1", Name: "read_file", Arguments: `{"path":"hello.txt"}`},
+		}},
+		{Content: "continued after mixed results"},
+	}, reg, permission.Func(func(_ context.Context, req permission.Request) (bool, error) {
+		return req.ToolName != "write_file", nil
+	}))
+	if err := os.WriteFile(filepath.Join(ws, "hello.txt"), []byte("data"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := a.Run(context.Background(), "mixed tools")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Status != StatusDone || res.Turns != 2 {
+		t.Fatalf("result = %+v", res)
+	}
+	denied, toolOK := false, false
+	for _, m := range a.Session.Messages() {
+		if m.Role == session.RolePermissionDenied && m.ToolName == "write_file" {
+			denied = true
+		}
+		if m.Role == session.RoleTool && m.ToolName == "read_file" && strings.Contains(m.Content, "data") {
+			toolOK = true
+		}
+	}
+	if !denied || !toolOK {
+		t.Fatalf("denied=%v toolOK=%v", denied, toolOK)
+	}
 }
 
 func TestRunContextCancel(t *testing.T) {

@@ -27,7 +27,7 @@
 | P2 | 会话模型 + Provider 抽象 + Mock | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P3 | Agent Loop（Mock 驱动） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P4 | 工具系统（仓库操作 6 类） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P5 | 权限门控 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
+| P5 | 权限门控 | 🔄 设计确认中 | ☑ | ☐ | ☐ | ☐ |
 | P6 | CodingPlan Provider（真实 LLM） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P7 | TUI 单屏界面 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P8 | 内置命令 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
@@ -121,12 +121,13 @@
 
 **目标**：只读自动执行；写/编辑/shell 必须 y/n；拒绝结果进入会话，Agent 可继续。
 
-**讨论点**：
-- [ ] 确认提示展示内容（命令预览、路径、写入摘要）
-- [ ] P3 阶段先用 CLI 确认，P7 再接 TUI 模态
-- [ ] 批量 tool call 中部分拒绝的处理
+**讨论点**（用户确认后实现）：
+- [x] `internal/permission` 包
+- [x] 格式化提示 + CLI `[Y/n]` 默认允许
+- [x] PendingApprover（P7 预留）
+- [x] 部分拒绝集成测 `TestRunPartialDeny`
 
-**验收**：拒绝后 Mock Loop 收到 permission_denied 并继续推理（单测）。
+**验收**：✅ permission 9 项 + agent 11 项单测 PASS。
 
 ---
 

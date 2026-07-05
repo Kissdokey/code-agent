@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"codeagent.local/agent/internal/agent"
+	"codeagent.local/agent/internal/permission"
 	"codeagent.local/agent/internal/provider/mock"
 	"codeagent.local/agent/internal/session"
 	"codeagent.local/agent/internal/tools"
@@ -32,7 +33,7 @@ func TestRunWithRegistryReadFile(t *testing.T) {
 			{Content: "I read the file successfully"},
 		}),
 		Executor:   reg,
-		Permission: &agent.Gate{},
+		Permission: &permission.Gate{Approver: permission.AutoApprove{}},
 		Config: agent.Config{
 			Model:    "test",
 			MaxTurns: 5,

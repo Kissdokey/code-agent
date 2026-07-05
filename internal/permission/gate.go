@@ -1,13 +1,12 @@
-package agent
+package permission
 
 import (
 	"context"
-	"fmt"
 
 	"codeagent.local/agent/internal/session"
 )
 
-// Read-only tools execute without user approval (matches P4 tool set).
+// Read-only tools execute without user approval.
 var ReadOnlyTools = map[string]struct{}{
 	"list_dir":  {},
 	"read_file": {},
@@ -22,8 +21,8 @@ var GuardedTools = map[string]struct{}{
 	"run_shell":  {},
 }
 
-// PermissionRequest describes a guarded tool invocation for approval UI.
-type PermissionRequest struct {
+// Request describes a guarded tool invocation for approval UI.
+type Request struct {
 	ToolName  string
 	Arguments string
 	Summary   string
@@ -31,14 +30,14 @@ type PermissionRequest struct {
 
 // Approver decides whether a guarded tool may run.
 type Approver interface {
-	Approve(ctx context.Context, req PermissionRequest) (allowed bool, err error)
+	Approve(ctx context.Context, req Request) (allowed bool, err error)
 }
 
-// FuncApprover adapts a function to Approver.
-type FuncApprover func(ctx context.Context, req PermissionRequest) (bool, error)
+// Func adapts a function to Approver.
+type Func func(ctx context.Context, req Request) (bool, error)
 
 // Approve implements Approver.
-func (f FuncApprover) Approve(ctx context.Context, req PermissionRequest) (bool, error) {
+func (f Func) Approve(ctx context.Context, req Request) (bool, error) {
 	return f(ctx, req)
 }
 
@@ -59,18 +58,27 @@ func IsGuarded(toolName string) bool {
 	return ok
 }
 
-// Request checks permission for a tool call.
-func (g *Gate) Request(ctx context.Context, call session.ToolCall) (allowed bool, err error) {
+// CheckPermission evaluates a tool call against the gate policy.
+func (g *Gate) CheckPermission(ctx context.Context, call session.ToolCall) (allowed bool, err error) {
 	if IsReadOnly(call.Name) {
 		return true, nil
 	}
 	if g == nil || g.Approver == nil {
 		return false, nil
 	}
-	req := PermissionRequest{
+	req := Request{
 		ToolName:  call.Name,
 		Arguments: call.Arguments,
-		Summary:   fmt.Sprintf("%s(%s)", call.Name, call.Arguments),
+		Summary:   FormatRequest(call.Name, call.Arguments),
 	}
 	return g.Approver.Approve(ctx, req)
+}
+
+// NewRequest builds a permission request for a tool call.
+func NewRequest(call session.ToolCall) Request {
+	return Request{
+		ToolName:  call.Name,
+		Arguments: call.Arguments,
+		Summary:   FormatRequest(call.Name, call.Arguments),
+	}
 }

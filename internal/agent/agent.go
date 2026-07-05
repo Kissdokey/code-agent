@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"codeagent.local/agent/internal/permission"
 	"codeagent.local/agent/internal/provider"
 	"codeagent.local/agent/internal/session"
 )
@@ -39,7 +40,7 @@ type Agent struct {
 	Session    *session.Session
 	Provider   provider.Provider
 	Executor   Executor
-	Permission *Gate
+	Permission *permission.Gate
 	Config     Config
 	Observer   Observer
 }
@@ -128,7 +129,7 @@ func (a *Agent) Run(ctx context.Context, userInput string) (*RunResult, error) {
 				continue
 			}
 
-			if !IsReadOnly(call.Name) {
+			if !permission.IsReadOnly(call.Name) {
 				a.emit(Event{Kind: EventPermissionGranted, Tool: &call, Turn: turns})
 			}
 
@@ -158,20 +159,14 @@ func (a *Agent) callProvider(ctx context.Context) (*provider.ChatResponse, error
 func (a *Agent) checkPermission(ctx context.Context, call session.ToolCall) (bool, error) {
 	gate := a.Permission
 	if gate == nil {
-		gate = &Gate{}
+		gate = &permission.Gate{}
 	}
-
-	if IsReadOnly(call.Name) {
+	if permission.IsReadOnly(call.Name) {
 		return true, nil
 	}
-
-	req := PermissionRequest{
-		ToolName:  call.Name,
-		Arguments: call.Arguments,
-		Summary:   fmt.Sprintf("%s(%s)", call.Name, call.Arguments),
-	}
+	req := permission.NewRequest(call)
 	a.emit(Event{Kind: EventPermissionRequest, Tool: &call, Text: req.Summary})
-	return gate.Request(ctx, call)
+	return gate.CheckPermission(ctx, call)
 }
 
 func (a *Agent) emit(ev Event) {
