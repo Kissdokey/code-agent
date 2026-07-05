@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"codeagent.local/agent/internal/agent"
+	"codeagent.local/agent/internal/commands"
 	"codeagent.local/agent/internal/config"
 	"codeagent.local/agent/internal/permission"
 	"github.com/charmbracelet/bubbles/key"
@@ -260,6 +261,11 @@ func (m *Model) submit() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.textarea.Reset()
+
+	if commands.IsCommand(text) {
+		return m.handleCommand(text)
+	}
+
 	m.log.startTurn(text)
 	m.followTail = true
 	m.refreshViewport(true)
@@ -276,6 +282,47 @@ func (m *Model) submit() (tea.Model, tea.Cmd) {
 	}(text)
 
 	return m, tea.Batch(textarea.Blink, waitAgentDone(m.done), tickCmd())
+}
+
+func (m *Model) handleCommand(input string) (tea.Model, tea.Cmd) {
+	name, args, ok := commands.Parse(input)
+	if !ok {
+		return m, textarea.Blink
+	}
+	res := commands.Execute(commands.Context{
+		Config:  m.cfg,
+		Agent:   m.agent,
+		Session: m.agent.Session,
+		Turn:    m.turn,
+		Phase:   m.phaseName(),
+	}, name, args)
+
+	if res.Quit {
+		return m, tea.Quit
+	}
+
+	if res.Cleared {
+		m.log = turnLog{}
+		m.turn = 0
+		m.followTail = true
+		if res.Output != "" {
+			m.log.appendSystem(res.Output)
+		}
+		m.refreshViewport(true)
+		return m, textarea.Blink
+	}
+
+	if res.ModelChanged && res.NewModel != "" {
+		m.cfg.Provider.Model = res.NewModel
+	}
+
+	m.log.startTurn(input)
+	if res.Output != "" {
+		m.log.appendSystem(res.Output)
+	}
+	m.followTail = true
+	m.refreshViewport(true)
+	return m, textarea.Blink
 }
 
 func (m *Model) handleAgentEvent(ev agent.Event) {
@@ -378,6 +425,7 @@ func (m *Model) emptyStateView() string {
 		styleSys.Render("Ctrl+J") + styleSys.Render(" newline  · ") +
 		styleSys.Render("PgUp/PgDn") + styleSys.Render(" scroll  · ") +
 		styleSys.Render("Ctrl+O") + styleSys.Render(" expand tool  · ") +
+		styleSys.Render("/help") + styleSys.Render(" commands  · ") +
 		styleSys.Render("q") + styleSys.Render(" quit")
 	return lipgloss.Place(
 		m.width,

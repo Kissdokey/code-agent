@@ -30,7 +30,7 @@
 | P5 | 权限门控 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P6 | CodingPlan Provider（真实 LLM） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P7 | TUI 单屏界面 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P8 | 内置命令 | 🔄 设计确认中 | ☑ | ☐ | ☐ | ☐ |
+| P8 | 内置命令 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P9 | 测试矩阵 + 交付产物 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 
 ---
@@ -170,15 +170,14 @@
 
 **目标**：`/help` `/clear` `/model` `/status` `/quit`（及模型切换）。
 
-**讨论点**：
-- [ ] 命令解析（输入以 `/` 开头）
-- [ ] `/model` 列表来源（config `[models.available]`）
-- [ ] `/status` 展示字段
-- [ ] `/clear` 是否保留 system prompt
+**讨论点**（已全部确认并实现）：
+- [x] 命令解析（输入以 `/` 开头，TUI submit 拦截）
+- [x] `/model` 来自 `config.Models.Available`；切换仅当前会话
+- [x] `/status`：session、model、turn、phase、workspace、messages
+- [x] `/clear`：`session.ClearNonSystem()` 保留 system prompt
+- [x] `internal/commands/` 单测 7 项
 
-**验收**：TUI 内各命令手动走查。
-
-**设计草案**：`.ai_history/logs/2026-07-05-018-P8设计草案.md`
+**验收**：✅ TUI 内命令可用；`go test -mod=vendor ./...` PASS。
 
 ---
 

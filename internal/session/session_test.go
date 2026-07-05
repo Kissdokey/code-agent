@@ -43,6 +43,21 @@ func TestSessionClear(t *testing.T) {
 	}
 }
 
+func TestSessionClearNonSystem(t *testing.T) {
+	s, err := NewSession()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.AppendSystem("keep")
+	s.AppendUser("drop")
+	s.AppendAssistant("drop2", nil)
+	s.ClearNonSystem()
+	msgs := s.Messages()
+	if len(msgs) != 1 || msgs[0].Role != RoleSystem || msgs[0].Content != "keep" {
+		t.Fatalf("messages = %+v", msgs)
+	}
+}
+
 func TestMessageRoles(t *testing.T) {
 	s, err := NewSession()
 	if err != nil {

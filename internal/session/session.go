@@ -130,6 +130,17 @@ func (s *Session) Clear() {
 	s.messages = nil
 }
 
+// ClearNonSystem removes all messages except system role (for /clear).
+func (s *Session) ClearNonSystem() {
+	kept := s.messages[:0]
+	for _, m := range s.messages {
+		if m.Role == RoleSystem {
+			kept = append(kept, m)
+		}
+	}
+	s.messages = kept
+}
+
 // Last returns the most recent message, if any.
 func (s *Session) Last() (Message, bool) {
 	if len(s.messages) == 0 {
