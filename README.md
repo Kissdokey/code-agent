@@ -4,7 +4,7 @@
 
 ## 状态
 
-当前：**P5 已完成**；下一步 **P6 CodingPlan Provider** 设计确认。
+当前：**P7 已完成**；下一步 **P8 内置命令**（设计草案待确认）。
 
 | 约定 | 值 |
 |------|-----|
@@ -27,7 +27,7 @@ internal/
   tools/                 # 工具注册与执行
   provider/              # LLM Provider（CodingPlan / Mock）
   config/                # 配置加载与合并
-  tui/                   # TUI 界面
+  tui/                   # TUI 界面（bubbletea）
   commands/              # 内置 /command
 configs/                 # 配置模板
 test/                    # 集成测试
@@ -62,7 +62,20 @@ go mod vendor
 ```bash
 make test    # 使用 vendor 模式
 make build
-make run
+make run    # 使用 vendor 模式
+```
+
+### 运行
+
+```powershell
+cd C:\Users\27796\code-agent
+go build -mod=vendor -o code-agent.exe .\cmd\code-agent\
+
+# 交互 TUI（默认）
+.\code-agent.exe
+
+# 或单条 CLI 任务
+.\code-agent.exe run "你的任务"
 ```
 
 ### 测试 P1 配置模块

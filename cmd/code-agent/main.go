@@ -12,14 +12,18 @@ import (
 	"codeagent.local/agent/internal/permission"
 	"codeagent.local/agent/internal/session"
 	"codeagent.local/agent/internal/tools"
+	"codeagent.local/agent/internal/tui"
 )
 
 const defaultSystemPrompt = "You are a coding agent. Use tools to inspect and modify the workspace when helpful. Be concise."
 
 func main() {
 	if len(os.Args) < 2 {
-		printUsage()
-		os.Exit(1)
+		if err := runTUI(); err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			os.Exit(1)
+		}
+		return
 	}
 	switch os.Args[1] {
 	case "run":
@@ -32,17 +36,32 @@ func main() {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
 			os.Exit(1)
 		}
+	case "tui":
+		if err := runTUI(); err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			os.Exit(1)
+		}
 	default:
 		printUsage()
 		os.Exit(1)
 	}
 }
 
+func runTUI() error {
+	cfg, err := config.Load(config.LoadOptions{})
+	if err != nil {
+		return err
+	}
+	return tui.Run(cfg)
+}
+
 func printUsage() {
-	fmt.Fprintf(os.Stderr, "code-agent — TUI coding agent (P6 CLI)\n\n")
+	fmt.Fprintf(os.Stderr, "code-agent — TUI coding agent\n\n")
 	fmt.Fprintf(os.Stderr, "Usage:\n")
-	fmt.Fprintf(os.Stderr, "  code-agent run <prompt>   Run one agent task\n")
-	fmt.Fprintf(os.Stderr, "\nSet CODE_AGENT_API_KEY and optional config.toml\n")
+	fmt.Fprintf(os.Stderr, "  code-agent              Interactive TUI (default)\n")
+	fmt.Fprintf(os.Stderr, "  code-agent tui          Interactive TUI\n")
+	fmt.Fprintf(os.Stderr, "  code-agent run <prompt> Run one agent task (CLI)\n")
+	fmt.Fprintf(os.Stderr, "\nSet CODE_AGENT_API_KEY in .env or environment\n")
 }
 
 func runOnce(prompt string) error {
