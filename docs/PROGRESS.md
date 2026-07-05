@@ -25,7 +25,7 @@
 | P0 | 脚手架与工程约定 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P1 | 配置系统 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P2 | 会话模型 + Provider 抽象 + Mock | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P3 | Agent Loop（Mock 驱动） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
+| P3 | Agent Loop（Mock 驱动） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P4 | 工具系统（仓库操作 6 类） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P5 | 权限门控 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P6 | CodingPlan Provider（真实 LLM） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
@@ -84,11 +84,12 @@
 **目标**：完整「模型决策 → 工具调用 → 结果回传 → 继续推理」；max_turns 终止；错误进会话。
 
 **讨论点**：
-- [ ] Loop 状态机（idle / thinking / tool / waiting_permission / done / failed）
-- [ ] 单轮 vs 多 tool call 并行/串行策略
-- [ ] 终止条件（完成信号、轮次上限、用户取消）
+- [x] 串行 tool_calls；Provider 调用计 turn
+- [x] 错误/拒绝进 session 并继续 Loop
+- [x] ChatStream + Observer
+- [x] PermissionGate 只读自动 / guarded 走 Approver
 
-**验收**：CLI 或测试 harness 下 Mock 完成「读文件 → 再回复」闭环。
+**验收**：✅ `internal/agent` 10 项单测 PASS（含 read_file 闭环、拒绝、max_turns）。
 
 ---
 
