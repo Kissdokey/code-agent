@@ -14,7 +14,6 @@ import (
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 )
 
 type phase int
@@ -73,6 +72,7 @@ func NewModel(cfg *config.Config, a *agent.Agent, pending *permission.PendingApp
 	ta.ShowLineNumbers = false
 	ta.KeyMap.InsertNewline = key.NewBinding(key.WithKeys("ctrl+j"))
 	ta.Placeholder = "Type a message…"
+	ta.Prompt = "❯ "
 
 	vp := viewport.New(80, 20)
 	vp.MouseWheelEnabled = true
@@ -308,6 +308,7 @@ func (m *Model) handleCommand(input string) (tea.Model, tea.Cmd) {
 		if res.Output != "" {
 			m.log.appendSystem(res.Output)
 		}
+		m.applyLayout()
 		m.refreshViewport(true)
 		return m, textarea.Blink
 	}
@@ -368,7 +369,15 @@ func (m *Model) handleAgentEvent(ev agent.Event) {
 func (m *Model) refreshViewport(forceBottom bool) {
 	yOff := m.viewport.YOffset
 	atBottom := m.viewport.AtBottom()
-	m.viewport.SetContent(m.log.render())
+	content := m.log.render()
+	if content == "" {
+		content = emptyStateContent(m.width)
+	}
+	m.viewport.SetContent(content)
+	if len(m.log.turns) == 0 {
+		m.viewport.SetYOffset(0)
+		return
+	}
 	if forceBottom || m.followTail || atBottom {
 		m.viewport.GotoBottom()
 	} else {
@@ -405,35 +414,15 @@ func (m *Model) applyLayout() {
 		m.textarea.SetWidth(m.width)
 		m.textarea.SetHeight(3)
 	}
+	m.refreshViewport(false)
 }
 
 func (m *Model) headerView() string {
-	return statusLine(m.cfg.Provider.Model, m.turn, m.phaseName(), m.activity, m.spinnerTick)
+	return "  " + statusLine(m.cfg.Provider.Model, m.turn, m.phaseName(), m.activity, m.spinnerTick)
 }
 
 func (m *Model) chatView() string {
-	if len(m.log.turns) == 0 {
-		return m.emptyStateView()
-	}
 	return m.viewport.View()
-}
-
-func (m *Model) emptyStateView() string {
-	body := styleWelcome.Render("code-agent") + "\n\n" +
-		styleSys.Render("Terminal coding agent with tools and permissions.\n\n") +
-		styleSys.Render("Enter") + styleSys.Render(" send  · ") +
-		styleSys.Render("Ctrl+J") + styleSys.Render(" newline  · ") +
-		styleSys.Render("PgUp/PgDn") + styleSys.Render(" scroll  · ") +
-		styleSys.Render("Ctrl+O") + styleSys.Render(" expand tool  · ") +
-		styleSys.Render("/help") + styleSys.Render(" commands  · ") +
-		styleSys.Render("q") + styleSys.Render(" quit")
-	return lipgloss.Place(
-		m.width,
-		m.viewport.Height,
-		lipgloss.Center,
-		lipgloss.Center,
-		styleTurnBox.Width(min(56, max(32, m.width-4))).Render(body),
-	)
 }
 
 func (m *Model) inputView() string {
