@@ -1,0 +1,35 @@
+# Code Agent — 配置模板（复制到用户级或项目级后修改）
+# 用户级: ~/.config/code-agent/config.toml  (Windows: %APPDATA%\code-agent\config.toml)
+# 项目级: <repo>/.code-agent/config.toml  （优先级高于用户级）
+#
+# API Key 请通过环境变量设置，勿写入此文件:
+#   CODE_AGENT_API_KEY=your-key-here
+
+[provider]
+# openai | anthropic
+protocol = "openai"
+base_url = "https://ai-kas.kso.net/codeplan/v1"
+# anthropic 协议时使用: https://ai-kas.kso.net/codeplan/anthropic
+model = "ali/qwen3.7-max"
+timeout_secs = 120
+max_retries = 2
+
+[agent]
+max_turns = 30
+workspace = "."  # 工具操作的工作区根目录，默认为启动目录
+
+[models.available]
+# 可在 TUI 中 /model 切换的模型列表
+list = [
+  "moonshot/kimi-k2.5",
+  "deepseek/deepseek-v4-pro",
+  "xiaomi/mimo-v2.5-pro",
+  "ali/qwen3.7-max",
+  "deepseek/deepseek-v4-flash",
+  "zhipu/glm-5",
+  "zhipu/glm-5.2",
+]
+
+[tui]
+# 单屏滚动模式相关（P7 阶段实现后生效）
+scrollback_lines = 500

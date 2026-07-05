@@ -1,0 +1,26 @@
+---
+description: 原创实现约束 — 可参考灵感，禁止基底复制
+alwaysApply: true
+---
+
+# 原创实现约束
+
+## 允许
+
+- 阅读开源 Agent/CLI/TUI 项目获取**思路灵感**（Loop 结构、工具分类、权限模式等）。
+- 使用第三方库处理 **非核心** 能力：TUI 渲染、HTTP、TOML 解析、测试框架等。
+- 与业界项目模块职责相似（config、session、provider、tools）— 属领域共性。
+
+## 禁止
+
+- Fork / Clone 已有 Agent 项目后改改提交。
+- 整体复制开源代码后重命名、换皮。
+- 使用第三方 **Agent SDK / Agent Framework** 实现核心 Loop、工具系统、权限、会话管理。
+
+## 核心须自研
+
+`internal/agent`、`internal/session`、`internal/permission`、`internal/tools`、`internal/provider`（接口与 Loop 编排）— 接口与实现细节须在本仓库内独立设计，并在协作记录中体现决策过程。
+
+## 评审导向
+
+实现应能说明：**为何这样设计接口、为何这样拆分模块** — 答案应来自协作记录中的用户决策链，而非「与某开源项目一致」。
