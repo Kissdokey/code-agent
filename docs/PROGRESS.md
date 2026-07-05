@@ -26,7 +26,7 @@
 | P1 | 配置系统 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P2 | 会话模型 + Provider 抽象 + Mock | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P3 | Agent Loop（Mock 驱动） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P4 | 工具系统（仓库操作 6 类） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
+| P4 | 工具系统（仓库操作 6 类） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P5 | 权限门控 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P6 | CodingPlan Provider（真实 LLM） | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
 | P7 | TUI 单屏界面 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
@@ -107,13 +107,13 @@
 | edit_file | 需确认 | 文件编辑 |
 | run_shell | 需确认 | Shell 命令（命名待确认） |
 
-**讨论点**：
-- [ ] 各工具 JSON Schema（参数名、路径基准 cwd、glob 语法）
-- [ ] edit_file 语义（search_replace vs line-based）
-- [ ] shell 工作目录、超时、输出截断
-- [ ] 工具结果最大长度
+**讨论点**（用户确认「按草案实现」）：
+- [x] workspace 路径 + 防逃逸（`toolutil`）
+- [x] 7 工具 + Registry 实现 `agent.Executor`
+- [x] edit_file search_replace；grep regexp Walk；glob filepath.Glob
+- [x] 输出/超时上限
 
-**验收**：各工具单测 + 集成测试（临时目录 fixture）。
+**验收**：✅ tools 11 项 + agent Registry 集成测 PASS。
 
 ---
 
