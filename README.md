@@ -4,7 +4,7 @@
 
 ## 状态
 
-当前：**P8 已完成**；下一步 **P9 测试矩阵 + 交付产物**。
+当前：**P9 已完成**；项目可提交评审。
 
 | 约定 | 值 |
 |------|-----|
@@ -14,7 +14,8 @@
 | Provider | OpenAI 兼容（WPS CodingPlan） |
 | 默认模型 | `ali/qwen3.7-max` |
 
-详细进度见 [docs/PROGRESS.md](docs/PROGRESS.md)。
+详细进度见 [docs/PROGRESS.md](docs/PROGRESS.md)。  
+**命题符合性**见 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)；**测试矩阵**见 [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md)。
 
 ## 目录结构
 
@@ -91,6 +92,28 @@ go test -mod=vendor ./internal/config/... -v -count=1
 |------|------|
 | `missing go.sum entry` | 运行 `go mod tidy` |
 | `proxy.golang.org ... connectex` 超时 | 设置 `$env:GOPROXY="https://goproxy.cn,direct"` 后 `go mod download`，或直接用 `-mod=vendor` 测试 |
+
+## 交付与文档
+
+| 文档 | 说明 |
+|------|------|
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | 命题符合性对照 |
+| [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md) | 自动化 + 手动测试矩阵 |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | 分阶段开发进度 |
+| [deliverables/](deliverables/) | 端到端验证说明 |
+| [.ai_history/logs/](.ai_history/logs/) | AI 协作记录（含用户决策） |
+
+## 快速开始（Windows）
+
+```powershell
+cd C:\Users\27796\code-agent
+copy .env.example .env          # 填入 CODE_AGENT_API_KEY
+go build -mod=vendor -o code-agent.exe .\cmd\code-agent\
+.\code-agent.exe                # TUI
+```
+
+内置命令：`/help` `/clear` `/model` `/status` `/quit`  
+快捷键：Enter 发送 · Ctrl+J 换行 · PgUp/PgDn 滚动 · Ctrl+O 展开工具
 
 ## 交付要求
 

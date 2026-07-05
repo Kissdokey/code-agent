@@ -31,7 +31,7 @@
 | P6 | CodingPlan Provider（真实 LLM） | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P7 | TUI 单屏界面 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 | P8 | 内置命令 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
-| P9 | 测试矩阵 + 交付产物 | ☐ 待开始 | ☐ | ☐ | ☐ | ☐ |
+| P9 | 测试矩阵 + 交付产物 | ✅ 完成 | ☑ | ☑ | ☑ | ☑ |
 
 ---
 
@@ -185,17 +185,14 @@
 
 **目标**：考核要求测试覆盖 + deliverables 演示任务。
 
-**必测场景**：
-- [ ] Agent 主循环
-- [ ] 工具调用与结果回传
-- [ ] 权限确认与拒绝
-- [ ] 配置优先级
-- [ ] Mock LLM Provider
+**讨论点**（已全部完成）：
+- [x] 命题符合性文档 `docs/REQUIREMENTS.md`
+- [x] 测试矩阵 `docs/TEST_MATRIX.md`
+- [x] `deliverables/README.md` 端到端验证说明
+- [x] README 快速开始 + 文档索引
+- [x] 必测场景：Loop / 工具 / 权限 / 配置 / Mock（单测覆盖）
 
-**交付**：
-- [ ] `deliverables/` 截图与说明（如 Agent 完成贪吃蛇小任务）
-- [ ] README 构建/配置/运行文档
-- [ ] `.ai_history/logs/` 协作记录完整
+**验收**：✅ `go test -mod=vendor ./...` PASS；手动 TUI 走查清单见 TEST_MATRIX。
 
 ---
 
