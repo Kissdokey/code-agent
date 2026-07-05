@@ -58,6 +58,8 @@ type Model struct {
 	followTail  bool // auto-scroll log when true (user at bottom)
 	permLines   []string
 	agentCancel context.CancelFunc
+
+	lastComposerEdit time.Time // last keystroke/paste in the input box
 }
 
 const defaultSystemPrompt = "You are a coding agent. Use tools to inspect and modify the workspace when helpful. Be concise."
@@ -70,7 +72,7 @@ func NewModel(cfg *config.Config, a *agent.Agent, pending *permission.PendingApp
 	ta.SetWidth(80)
 	ta.SetHeight(3)
 	ta.ShowLineNumbers = false
-	ta.KeyMap.InsertNewline = key.NewBinding(key.WithKeys("ctrl+j"))
+	ta.KeyMap.InsertNewline = key.NewBinding(key.WithKeys("ctrl+enter", "ctrl+j"))
 	ta.Placeholder = "Type a message…"
 	ta.Prompt = "❯ "
 
@@ -131,7 +133,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateViewport(msg)
 		}
 		if msg.Type == tea.KeyEnter {
-			return m.submit()
+			return m.handleComposerEnter(msg)
 		}
 		if m.phase == phaseRunning {
 			switch msg.String() {
@@ -194,7 +196,29 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	var cmd tea.Cmd
 	m.textarea, cmd = m.textarea.Update(msg)
+	m.markComposerEdited()
 	return m, cmd
+}
+
+func (m *Model) handleComposerEnter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	key := msg.String()
+	if key == "ctrl+enter" || key == "ctrl+return" {
+		return m.insertComposerNewline()
+	}
+	if enterInsertsNewlineDuringPaste(m.textarea.Value(), m.lastComposerEdit) {
+		return m.insertComposerNewline()
+	}
+	return m.submit()
+}
+
+func (m *Model) insertComposerNewline() (tea.Model, tea.Cmd) {
+	m.textarea.InsertRune('\n')
+	m.markComposerEdited()
+	return m, textarea.Blink
+}
+
+func (m *Model) markComposerEdited() {
+	m.lastComposerEdit = time.Now()
 }
 
 func isHistoryScrollKey(msg tea.KeyMsg) bool {
@@ -393,7 +417,7 @@ func (m *Model) applyLayout() {
 		m.height = 24
 	}
 	headerH := 2 // status line + rule
-	inputH := 5  // textarea (3 lines) + padding
+	inputH := 7  // textarea (5 lines) + padding
 	if m.phase == phasePermission {
 		inputH = 2
 	}
@@ -412,7 +436,7 @@ func (m *Model) applyLayout() {
 	m.viewport.Height = vpH
 	if m.phase != phasePermission {
 		m.textarea.SetWidth(m.width)
-		m.textarea.SetHeight(3)
+		m.textarea.SetHeight(5)
 	}
 	m.refreshViewport(false)
 }

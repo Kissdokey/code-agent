@@ -188,8 +188,12 @@
 **讨论点**（已全部完成）：
 - [x] 命题符合性文档 `docs/REQUIREMENTS.md`
 - [x] 测试矩阵 `docs/TEST_MATRIX.md`
-- [x] `deliverables/README.md` 端到端验证说明
-- [x] README 快速开始 + 文档索引
+- [x] `deliverables/README.md` 贪吃蛇端到端演示说明
+- [x] `deliverables/snake-task-prompt.md` 可复制任务提示词
+- [x] `deliverables/snake/` Agent 生成的贪吃蛇游戏
+- [x] `deliverables/screenshots/` 演示截图（7 张，6/6 必拍）
+- [x] README 跨平台构建 + 文档索引
+- [x] TUI 粘贴长提示词（Ctrl+Enter 换行、Enter 发送）
 - [x] 必测场景：Loop / 工具 / 权限 / 配置 / Mock（单测覆盖）
 
 **验收**：✅ `go test -mod=vendor ./...` PASS；手动 TUI 走查清单见 TEST_MATRIX。

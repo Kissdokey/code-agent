@@ -1,0 +1,80 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+#game-container {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  max-width: 480px;
+}
+
+h1 {
+  margin-bottom: 12px;
+  font-size: 28px;
+}
+
+#score-board {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+#score-board strong {
+  color: #ffd54f;
+  font-size: 20px;
+}
+
+#game-canvas {
+  background: #0d1b2a;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+}
+
+#info {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e0e0e0;
+}
+
+kbd {
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+#restart-btn {
+  margin-top: 14px;
+  padding: 10px 24px;
+  background: #ff7043;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#restart-btn:hover {
+  background: #ff5722;
+}

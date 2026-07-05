@@ -15,7 +15,7 @@
 | `internal/provider/mock` | Mock LLM、tool_calls 序列 | `TestMockToolCalls`、`TestMockScriptSequence` |
 | `internal/provider/openai` | 流式、tool 增量、重试 | `TestChatStreamToolCalls`、`TestRetryOn503` |
 | `internal/commands` | 内置命令 | `TestClearKeepsSystem`、`TestModelSwitch` |
-| `internal/tui` | Turn/权限键/欢迎页 | `turns_test.go`、`app_test.go` |
+| `internal/tui` | Turn/权限键/欢迎页/粘贴换行 | `turns_test.go`、`app_test.go`、`paste_test.go` |
 
 ## 命题必测场景
 

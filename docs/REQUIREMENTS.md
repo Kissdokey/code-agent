@@ -112,23 +112,22 @@
 | 可用第三方库做 TUI / HTTP / 配置 / 测试等 | ✅ | bubbletea、lipgloss、go-toml；标准库 `net/http` |
 | **不得**用第三方 Agent SDK 实现 Loop / 工具 / 权限 / 会话 | ✅ | 核心均在 `internal/agent`、`tools`、`permission`、`session` 自研 |
 | 非 Fork/Clone 基底提交 | ✅ | 从零分阶段实现；见 `.cursor/rules/original-implementation.mdc` |
-| AI 协作记录 `.ai_history/logs/` | ✅ | P0–P8 设计/实现/决策 log（含用户确认） |
+| AI 协作记录 `.ai_history/logs/` | ✅ | P0–P9 设计/实现/决策 log（含用户确认） |
 
 ---
 
 ## 五、运行与验证（摘要）
 
-```powershell
-# 构建
-go build -mod=vendor -o code-agent.exe .\cmd\code-agent\
+在**仓库根目录**执行：
 
-# 配置 Key（复制 .env.example → .env）
-# 启动 TUI
-.\code-agent.exe
-
-# 全量测试
+```bash
+cp .env.example .env   # 填入 CODE_AGENT_API_KEY
 go test -mod=vendor ./...
+go build -mod=vendor -o bin/code-agent ./cmd/code-agent
+./bin/code-agent       # TUI
 ```
+
+Windows：`.env` 用 `Copy-Item .env.example .env`；二进制为 `.\bin\code-agent.exe`。亦可用 `make test` / `make build` / `make run`。
 
 端到端演示步骤见 [deliverables/README.md](../deliverables/README.md)。
 

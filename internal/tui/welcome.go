@@ -14,7 +14,7 @@ func emptyStateContent(width int) string {
 	body.WriteString("\n\n")
 	body.WriteString(styleSys.Render("Terminal coding agent with tools and permissions."))
 	body.WriteString("\n\n")
-	body.WriteString(styleSys.Render("Enter send · Ctrl+J newline · PgUp/PgDn scroll"))
+	body.WriteString(styleSys.Render("Enter send · Ctrl+Enter newline · PgUp/PgDn scroll"))
 	body.WriteString("\n")
 	body.WriteString(styleSys.Render("Ctrl+O expand tool · /help commands · q quit"))
 	card := styleTurnBox.Width(cardW).Padding(1, 2).Render(body.String())
